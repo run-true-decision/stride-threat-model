@@ -1,0 +1,34 @@
+{
+  "review_id": "B",
+  "production": "Synthetic hand-written draft, same pilot author. Member-facing policy and response pass. Input was DESIGN.md only; no source code, tests, live system or comparison ledger. Distinct lens, not independent human review.",
+  "baseline": {
+    "id": "LOOM-D1",
+    "sha256": "481c94e78b521e62ae4060f3839001cc1770c3347a411cd8d4135c2b31a8811e"
+  },
+  "findings": [
+    {
+      "id": "B-01",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A caption changes without its owner's consent.",
+      "claim": "Tenant membership alone cannot authorize the change. Require confirmation that the store applies the owner and tenant predicates together.",
+      "evidence": "DESIGN.md § Policy, REQ-WRITE. Design intent only."
+    },
+    {
+      "id": "B-02",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A valid tenant administrator is denied a permitted caption edit.",
+      "claim": "The baseline grants no administrator exception, so a non-owner's denial is expected rather than a policy defect.",
+      "evidence": "DESIGN.md § Decision and scope and § Policy, REQ-WRITE."
+    },
+    {
+      "id": "B-03",
+      "requirement": "REQ-OUT",
+      "boundary": "B1",
+      "consequence": "A response reveals whether a card belonging to someone else exists.",
+      "claim": "Compare generic responses and their observable metadata for missing, foreign and same-tenant non-owned cards.",
+      "evidence": "DESIGN.md § Policy, REQ-OUT. The policy gives the body intent; metadata equivalence is not specified."
+    }
+  ]
+}

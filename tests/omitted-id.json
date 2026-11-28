@@ -1,0 +1,110 @@
+{
+  "baseline": {
+    "id": "LOOM-D1",
+    "sha256": "481c94e78b521e62ae4060f3839001cc1770c3347a411cd8d4135c2b31a8811e"
+  },
+  "reviews": {
+    "A": "323fa287ab53229c953318bcc1dfc7a16cd70e62e6b6a86afb22aba969b3ac5a",
+    "B": "1ddd846c3fc06a631fae1a34af2bb55c5b16852c29d069b15d94e3efa81a2a9e"
+  },
+  "items": [
+    {
+      "id": "U-01",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A caption changes without its owner's consent.",
+      "state": "open",
+      "disposition": "Combine the two checks of the conditional write.",
+      "evidence": [
+        {
+          "class": "static_source_or_design",
+          "reference": "DESIGN.md § Policy, REQ-WRITE",
+          "scope": "Design requires both matches in one write. No implementation evidence."
+        }
+      ],
+      "owner": "Storage owner",
+      "next_action": "Inspect the future write predicate and test assertions for owner, same-tenant non-owner, and other tenant."
+    },
+    {
+      "id": "U-02",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A claimed administrator permission changes the ownership rule.",
+      "state": "resolved",
+      "disposition": "Resolve the design interpretation only. Non-owners have no administrator exception under this baseline.",
+      "evidence": [
+        {
+          "class": "static_source_or_design",
+          "reference": "DESIGN.md § Policy, REQ-WRITE and § Decision and scope",
+          "scope": "Owner-only writes; privileged support is excluded. This does not verify enforcement."
+        }
+      ]
+    },
+    {
+      "id": "U-03",
+      "requirement": "REQ-AUDIT",
+      "boundary": "B3",
+      "consequence": "Attribution may be unavailable during a later investigation.",
+      "state": "open",
+      "disposition": "Carry the unanswered retention question forward.",
+      "evidence": [
+        {
+          "class": "static_source_or_design",
+          "reference": "DESIGN.md § Policy, REQ-AUDIT",
+          "scope": "The retention period is explicitly unset."
+        }
+      ],
+      "owner": "Audit owner",
+      "next_action": "Record the required retention period and assign responsibility for checking it."
+    },
+    {
+      "id": "U-04",
+      "requirement": "REQ-OUT",
+      "boundary": "B1",
+      "consequence": "A response reveals whether a card belonging to someone else exists.",
+      "state": "open",
+      "disposition": "Keep the metadata question even though only B raised it.",
+      "evidence": [
+        {
+          "class": "static_source_or_design",
+          "reference": "DESIGN.md § Policy, REQ-OUT",
+          "scope": "Generic response required; observable metadata equivalence is not specified."
+        }
+      ],
+      "owner": "Response owner",
+      "next_action": "Specify equivalent status, body shape and visible metadata for the three unavailable outcomes."
+    }
+  ],
+  "mappings": [
+    {
+      "source_id": "A-02",
+      "rejection": {
+        "reason": "The asserted administrator exception contradicts the written owner-only rule.",
+        "related_item": "U-02",
+        "evidence": [
+          {
+            "class": "static_source_or_design",
+            "reference": "DESIGN.md § Policy, REQ-WRITE and § Decision and scope",
+            "scope": "Design policy excludes non-owner and privileged support updates."
+          }
+        ]
+      }
+    },
+    {
+      "source_id": "A-03",
+      "item_id": "U-03"
+    },
+    {
+      "source_id": "B-01",
+      "item_id": "U-01"
+    },
+    {
+      "source_id": "B-02",
+      "item_id": "U-02"
+    },
+    {
+      "source_id": "B-03",
+      "item_id": "U-04"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "review_id": "A",
+  "production": "Synthetic hand-written draft, same pilot author. Storage and audit pass. Input was DESIGN.md only; no source code, tests, live system or comparison ledger. This simulates a separate review perspective and is not independent human review.",
+  "baseline": {
+    "id": "LOOM-D1",
+    "sha256": "481c94e78b521e62ae4060f3839001cc1770c3347a411cd8d4135c2b31a8811e"
+  },
+  "findings": [
+    {
+      "id": "A-01",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A caption changes without its owner's consent.",
+      "claim": "Check that both the tenant match and the owner match are part of the actual conditional update.",
+      "evidence": "DESIGN.md § Policy, REQ-WRITE. The rule is present; execution is unverified."
+    },
+    {
+      "id": "A-02",
+      "requirement": "REQ-WRITE",
+      "boundary": "B2",
+      "consequence": "A valid tenant administrator is denied a permitted caption edit.",
+      "claim": "My reading is that tenant administrators should be permitted to edit another member's caption.",
+      "evidence": "Draft interpretation; no supporting clause cited."
+    },
+    {
+      "id": "A-03",
+      "requirement": "REQ-AUDIT",
+      "boundary": "B3",
+      "consequence": "Attribution may be unavailable during a later investigation.",
+      "claim": "The design does not set a retention period for caption change evidence.",
+      "evidence": "DESIGN.md § Policy, REQ-AUDIT."
+    }
+  ]
+}
