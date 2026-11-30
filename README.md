@@ -31,14 +31,21 @@ Use `check_review.py` as soon as each review is written, before freezing it.
 For example, from the repository root:
 
 ```sh
-python3 stride-threat-model/scripts/check_review.py example/DESIGN.md example/REVIEW-A.json --expected-prefix A
+python3 -I stride-threat-model/scripts/check_review.py example/DESIGN.md example/REVIEW-A.json --expected-prefix A --expected-review-id A
 ```
 
-The checker verifies JSON structure, IDs, required text fields and the exact
-design baseline. An optional prefix such as `A` requires each finding ID to start
-with `A-`. The prefix check applies to findings, not the review ID. Exit 0 means
-the input passed, exit 1 means it was invalid, and exit 2 means the checker could
-not evaluate it or the command was used incorrectly.
+Both checkers work with plain `python3` or isolated mode (`python3 -I`).
+The single-review checker verifies JSON structure, IDs, required text fields
+and the exact design baseline. Use `--expected-prefix` with a single segment
+that starts with an uppercase letter and contains only uppercase letters and
+digits. For example, `--expected-prefix A` requires each finding ID to start
+with `A-`. Use `--expected-review-id` to require the exact review ID.
+The fictional example uses `A`; the dual-review brief uses `REVIEW-A` for
+the first review. When either optional flag is omitted, a successful run
+states which check was skipped.
+
+Exit 0 means the input passed. Exit 1 means it was invalid. Exit 2 means
+the checker could not evaluate the input or the command was used incorrectly.
 
 After both reviews pass, hash their JSON files and give the
 [reconciler brief](stride-threat-model/references/reconciler-brief.md) to a fresh

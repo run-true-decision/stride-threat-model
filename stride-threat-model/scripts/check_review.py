@@ -2,15 +2,35 @@
 
 import argparse
 from hashlib import sha256
+from importlib import util
 from pathlib import Path
+import re
+import sys
+from types import ModuleType
+from typing import Optional
 
-from validate_ledger import Check, DESIGN_MARKER, valid_id
+
+PREFIX = re.compile(r"[A-Z][A-Z0-9]*")
 
 
-def validate(design_bytes: bytes, design: str, source: str,
-             expected_prefix: str = "") -> list[str]:
-    check = Check()
-    markers = DESIGN_MARKER.findall(design)
+def load_ledger() -> ModuleType:
+    sys.dont_write_bytecode = True
+    path = Path(__file__).resolve().with_name("validate_ledger.py")
+    spec = util.spec_from_file_location("validate_ledger", path)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load ledger validator")
+    ledger = util.module_from_spec(spec)
+    spec.loader.exec_module(ledger)
+    if not all(hasattr(ledger, name) for name in ("Check", "DESIGN_MARKER", "valid_id")):
+        raise ImportError("ledger validator is missing required helpers")
+    return ledger
+
+
+def validate(ledger: ModuleType, design_bytes: bytes, design: str, source: str,
+             expected_prefix: Optional[str], expected_review_id: Optional[str]) -> list[str]:
+    check = ledger.Check()
+    valid_id = ledger.valid_id
+    markers = ledger.DESIGN_MARKER.findall(design)
     if len(markers) != 1 or not valid_id(markers[0]):
         check.issue("design: expected one valid baseline ID marker")
         return check.problems
@@ -19,8 +39,11 @@ def validate(design_bytes: bytes, design: str, source: str,
     review = check.json_object(source, "review")
     if check.problems:
         return check.problems
-    if not valid_id(review.get("review_id")):
+    rid = review.get("review_id")
+    if not valid_id(rid):
         check.issue("review: invalid review ID")
+    elif expected_review_id is not None and rid != expected_review_id:
+        check.issue("review: review ID does not match expected review ID")
     check.fields(review, "review", "production")
     if review.get("baseline") != baseline:
         check.issue("review: baseline does not match design")
@@ -44,8 +67,8 @@ def validate(design_bytes: bytes, design: str, source: str,
 
 
 def id_prefix(value: str) -> str:
-    if not valid_id(value):
-        raise argparse.ArgumentTypeError("expected an ID prefix")
+    if PREFIX.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError("expected a single ID segment")
     return value
 
 
@@ -54,8 +77,17 @@ def main() -> int:
     parser.add_argument("design", type=Path)
     parser.add_argument("review", type=Path)
     parser.add_argument("--expected-prefix", type=id_prefix,
-                        help="require each finding ID to start with this ID plus a hyphen")
+                        help="require each finding ID to start with this segment plus a hyphen")
+    parser.add_argument("--expected-review-id", help="require this exact review ID")
     args = parser.parse_args()
+    try:
+        ledger = load_ledger()
+    except (Exception, SystemExit):
+        # A broken dependency means no validation ran. Do not echo its error.
+        print("COULD NOT EVALUATE: cannot load the sibling ledger validator")
+        return 2
+    if args.expected_review_id is not None and not ledger.valid_id(args.expected_review_id):
+        parser.error("argument --expected-review-id: expected a valid review ID")
 
     inputs = []
     unreadable = []
@@ -72,12 +104,17 @@ def main() -> int:
         return 2
 
     design_bytes, design = inputs[0]
-    problems = validate(design_bytes, design, inputs[1][1], args.expected_prefix or "")
+    problems = validate(ledger, design_bytes, design, inputs[1][1],
+                        args.expected_prefix, args.expected_review_id)
     if problems:
         for problem in problems:
             print(f"ERROR: {problem}")
         print(f"INVALID: {len(problems)} problem(s)")
         return 1
+    if args.expected_prefix is None:
+        print("NOTE: finding ID prefix not checked")
+    if args.expected_review_id is None:
+        print("NOTE: expected review ID not checked")
     print("VALID: review baseline and finding structure are consistent")
     return 0
 

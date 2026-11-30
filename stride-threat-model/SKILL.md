@@ -54,7 +54,9 @@ python3 scripts/validate_ledger.py DESIGN.md REVIEW-A.json REVIEW-B.json LEDGER.
    Sending a design to an external provider is the user's decision.
 3. **Check, then freeze each review.** Each reviewer produces a Mode 1 report
    and a JSON review with a distinct review ID. Run the offline single-review
-   checker with the assigned prefix. If it fails, fix the draft before freezing.
+   checker with the assigned prefix and exact review ID. Use a distinct
+   expected review ID for each reviewer, such as `REVIEW-A` and `REVIEW-B`.
+   If the checker fails, fix the draft before freezing.
    On success record the SHA-256 of the exact JSON bytes and keep them
    unchanged. If the design changes, use a new baseline and new reviews.
 4. **Reconcile in a fresh third session.** After both reviews are frozen,
@@ -64,8 +66,10 @@ python3 scripts/validate_ledger.py DESIGN.md REVIEW-A.json REVIEW-B.json LEDGER.
    that the mapping table agrees with the ledger and check the cited evidence.
    The checkers verify identity and structure only.
 
-For step 3, from the skill folder, with `A` as this review's assigned prefix:
+For step 3, from the skill folder, with `A` as the assigned prefix and
+`REVIEW-A` as the assigned review ID. Both checkers support isolated Python
+mode (`python3 -I`):
 
 ```sh
-python3 scripts/check_review.py DESIGN.md REVIEW-A.json --expected-prefix A
+python3 -I scripts/check_review.py DESIGN.md REVIEW-A.json --expected-prefix A --expected-review-id REVIEW-A
 ```

@@ -1,7 +1,8 @@
 # Reconciler brief: STRIDE reconciliation
 
 Fill every placeholder after both reviews are frozen. Give this brief to a
-fresh third session. The reconciler wrote neither review.
+fresh third session. The reconciler wrote neither review. If the user has a
+model that wrote neither review, prefer it for reconciliation.
 
 ## Goal and inputs
 
@@ -23,7 +24,10 @@ passive and omit secrets.
 
 ## Work and output
 
-1. Compare findings by requirement, boundary and consequence. Do not assume
+Write your files in `[[OUTPUT_DIR]]`. The installed skill folder is
+`[[SKILL_DIR]]`.
+
+1. Favour neither reviewer. Compare findings by requirement, boundary and consequence. Do not assume
    matching words or STRIDE labels mean matching findings. Keep findings
    raised by only one reviewer. Map each source ID exactly once, to a unified
    item or to an explicit rejection with a reason and evidence.
@@ -31,15 +35,16 @@ passive and omit secrets.
    the issue, leave it open with an owner (or `owner needed`) and next action.
    Keep design intent separate from implementation assurance. List any newly
    noticed gaps as observations outside the ledger.
-3. Write `LEDGER.json` and `RECONCILIATION.md`. Start the summary with counts
+3. Write `[[OUTPUT_DIR]]/LEDGER.json` and `[[OUTPUT_DIR]]/RECONCILIATION.md`.
+   Start the summary with counts
    for matches, A-only, B-only, rejected and open items, plus the validation
    result. Include a mapping table with one row per source ID. Show the
    reviewer, target or rejection, reason, and whether the row is a match,
    single-reviewer item, disagreement or open question.
-4. From the skill folder, run:
+4. Validate the ledger:
 
    ```sh
-   python3 scripts/validate_ledger.py "[[DESIGN_PATH]]" "[[REVIEW_A_PATH]]" "[[REVIEW_B_PATH]]" LEDGER.json
+   python3 -I "[[SKILL_DIR]]/scripts/validate_ledger.py" "[[DESIGN_PATH]]" "[[REVIEW_A_PATH]]" "[[REVIEW_B_PATH]]" "[[OUTPUT_DIR]]/LEDGER.json"
    ```
 
    Require exit 0. Have a person compare the mapping table to the JSON and
