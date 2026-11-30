@@ -2,7 +2,7 @@
 
 The checker reads four paths in order: design Markdown, two JSON reviews, and a JSON ledger. Paths are explicit inputs. JSON is UTF-8 with unique keys. An ID uses uppercase letters, digits and hyphens and starts with a letter. SHA-256 digests are lowercase hex.
 
-A frozen review has `review_id`, `production` (method, inputs and limitations), `baseline` (object with `id` and `sha256`), and `findings` (array). Each finding has `id`, `requirement`, `boundary`, `consequence`, `claim`, and `evidence` (source text or explicit absence). Use distinct review IDs and globally unique finding IDs. A review with no findings may have an empty findings array.
+A frozen review has `review_id`, `production` (one non-empty text string giving method, inputs and limitations), `baseline` (object with exactly `id` and `sha256`), and `findings` (array). Each finding has `id`, `requirement`, `boundary`, `consequence`, `claim`, and `evidence` (source text or explicit absence). Use distinct review IDs and globally unique finding IDs. A review with no findings may have an empty findings array.
 
 A ledger has these fields:
 
